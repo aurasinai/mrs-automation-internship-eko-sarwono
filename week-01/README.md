@@ -94,9 +94,7 @@ Live test on 1 Dec 2026: five answers submitted through the published Google For
 ---
 
 ## 4. Links
-- LinkedIn post: _to be added_
 - Demo video: https://youtu.be/ui12ZD_UawI
-- Submitted on the portal: no
 
 ---
 
