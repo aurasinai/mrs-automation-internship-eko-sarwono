@@ -1,0 +1,6 @@
+Full Name,Email,City,Why do you want to join,Expected Status,Actual Status,Test purpose
+Aisha Rahman,jaceji7262@aluminico.com,Bandung,To learn automation,Confirmed,Confirmed,Happy path: HTML email arrives
+omar farooq,Menato8851@dcodesign.com,Surabaya,I love building tools,Confirmed,Confirmed,Capital letter is lowercased before sending
+Yusuf Hakim, wiyaji1214@jobkeeping.com,Jakarta,To grow my skills,Confirmed,Confirmed,Space at the start is removed by trim()
+Nadia Putri,nadia@putri,Semarang,I enjoy problem solving,Invalid email,Invalid email,No dot after @ so the regex fails (false branch)
+Usman Putra,"usmanputra@live.com,x",Makasar,To test error handling,Email failed,Email failed,Passes regex but Gmail rejects it so the error output runs

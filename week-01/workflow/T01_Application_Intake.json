@@ -1,0 +1,387 @@
+{
+  "name": "T01 Application Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1IhZYkzk2wUE5p2FWkc_ldBFDDs7Xc8t1U8dEjBkjIPU",
+          "cachedResultName": "MRS Internship Application (Test) (Responses)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1808857188",
+          "cachedResultName": "Form Responses 1"
+        },
+        "event": "rowAdded",
+        "options": {
+          "valueRender": "FORMATTED_VALUE"
+        }
+      },
+      "id": "ab349de7-cfe9-48c0-b94c-9aba1f66c223",
+      "name": "New Application Row",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        304
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "clean-email",
+              "name": "email",
+              "value": "={{ $json['Email'].toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "first-name",
+              "name": "firstName",
+              "value": "={{ $json['Full Name'].trim().split(' ')[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "ff952139-9b71-4c3a-bbf2-fc5453ab1cfc",
+      "name": "Clean Email and Name",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "email-regex",
+              "leftValue": "={{ $json.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              },
+              "rightValue": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0325f07e-b4c0-4d42-8b1d-dccba0b940eb",
+      "name": "Is Email Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=We received your application, {{ $json.firstName }}",
+        "emailType": "html",
+        "message": "=<!DOCTYPE html>\n<html>\n<body style=\"margin:0;padding:0;background:#f4f1fb;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f1fb;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;\">\n<tr><td style=\"background:#8A22EB;padding:28px 32px;\">\n<div style=\"color:#ffffff;font-size:12px;letter-spacing:2px;font-weight:bold;\">MRS INTERNSHIP</div>\n<div style=\"color:#ffffff;font-size:24px;font-weight:bold;margin-top:6px;\">Application received</div>\n</td></tr>\n<tr><td style=\"height:4px;background:#FF6607;font-size:0;line-height:0;\">&nbsp;</td></tr>\n<tr><td style=\"padding:32px;color:#1A1625;font-size:15px;line-height:1.6;\">\n<p style=\"margin:0 0 16px;\">Hi {{ $json.firstName.charAt(0).toUpperCase() + $json.firstName.slice(1) }},</p>\n<p style=\"margin:0 0 20px;\">Thank you for applying to the <strong>MRS Internship</strong>. We have received your application and our team will review it carefully.</p>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8f5ff;border-left:4px solid #8A22EB;border-radius:6px;font-size:14px;\">\n<tr><td style=\"padding:16px 18px 4px;font-weight:bold;color:#8A22EB;\" colspan=\"2\">Your application</td></tr>\n<tr><td style=\"padding:4px 18px;color:#6b6480;width:110px;\">Name</td><td style=\"padding:4px 18px 4px 0;\">{{ $json['Full Name'].trim() }}</td></tr>\n<tr><td style=\"padding:4px 18px;color:#6b6480;\">Email</td><td style=\"padding:4px 18px 4px 0;\">{{ $json.email }}</td></tr>\n<tr><td style=\"padding:4px 18px;color:#6b6480;\">City</td><td style=\"padding:4px 18px 4px 0;\">{{ $json.City }}</td></tr>\n<tr><td style=\"padding:4px 18px 16px;color:#6b6480;\">Submitted</td><td style=\"padding:4px 18px 16px 0;\">{{ $json.Timestamp }}</td></tr>\n</table>\n<p style=\"margin:24px 0 8px;font-weight:bold;\">What happens next</p>\n<ul style=\"margin:0;padding-left:20px;\">\n<li style=\"margin-bottom:6px;\">Our team reviews every application.</li>\n<li>If you are shortlisted, we will contact you at this email address.</li>\n</ul>\n<p style=\"margin:24px 0 0;\">Best regards,<br><strong>MRS Internship Team</strong></p>\n</td></tr>\n<tr><td style=\"background:#1A1625;padding:18px 32px;color:#bdb6cc;font-size:12px;line-height:1.5;\">This is an automated confirmation for MRS Internship Application (Test). Please do not reply to this email.</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e3200371-4e9c-4103-a5a3-7228495d1324",
+      "name": "Send Confirmation Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        192
+      ],
+      "webhookId": "dafaa815-bd15-420c-9a00-5d8073f8c091",
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1IhZYkzk2wUE5p2FWkc_ldBFDDs7Xc8t1U8dEjBkjIPU",
+          "cachedResultName": "MRS Internship Application (Test) (Responses)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1808857188",
+          "cachedResultName": "Form Responses 1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('New Application Row').item.json.Timestamp }}",
+            "Status": "Confirmed"
+          },
+          "matchingColumns": [
+            "Timestamp"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "33aad96a-a0d5-4c09-b318-f935fbfb8ac0",
+      "name": "Status = Confirmed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1IhZYkzk2wUE5p2FWkc_ldBFDDs7Xc8t1U8dEjBkjIPU",
+          "cachedResultName": "MRS Internship Application (Test) (Responses)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1808857188",
+          "cachedResultName": "Form Responses 1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('New Application Row').item.json.Timestamp }}",
+            "Status": "Email failed"
+          },
+          "matchingColumns": [
+            "Timestamp"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d0329d39-3b18-4908-9112-970b1f1b8f73",
+      "name": "Status = Email failed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        288
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1IhZYkzk2wUE5p2FWkc_ldBFDDs7Xc8t1U8dEjBkjIPU",
+          "cachedResultName": "MRS Internship Application (Test) (Responses)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1808857188",
+          "cachedResultName": "Form Responses 1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('New Application Row').item.json.Timestamp }}",
+            "Status": "Invalid email"
+          },
+          "matchingColumns": [
+            "Timestamp"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "11d3ab15-3d4d-4bf6-b3e1-a99b5e43ecf5",
+      "name": "Status = Invalid email",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        464
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New Application Row": {
+      "main": [
+        [
+          {
+            "node": "Clean Email and Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Email and Name": {
+      "main": [
+        [
+          {
+            "node": "Is Email Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Email Valid?": {
+      "main": [
+        [
+          {
+            "node": "Send Confirmation Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Status = Invalid email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Confirmation Email": {
+      "main": [
+        [
+          {
+            "node": "Status = Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Status = Email failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
