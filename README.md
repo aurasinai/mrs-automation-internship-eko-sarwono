@@ -20,7 +20,7 @@ LinkedIn: https://www.linkedin.com/company/mrs-official/
 | Week | Project | Folder | LinkedIn post | Demo video |
 |---|---|---|---|---|
 | 0 | Setup | [week-00-setup](week-00-setup) | - | - |
-| 1 | Lead and application intake | [week-01](week-01) | link | link |
+| 1 | Lead and application intake | [week-01](week-01) | link | [video](https://youtu.be/ui12ZD_UawI) |
 | 2 | AI daily news digest | [week-02](week-02) | link | link |
 
 ## Tools
