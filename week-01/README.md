@@ -89,7 +89,6 @@ Live test on 1 Dec 2026: five answers submitted through the published Google For
 - The regex only checks the email's shape; it cannot tell if the mailbox really exists.
 - Form answers (name, city) are inserted into the HTML email as typed. For a real public form they should be HTML-escaped first.
 - If two answers share the exact same second-level timestamp, the update could hit the wrong row (very unlikely for a form).
-- Google OAuth apps in *Testing* mode expire tokens after 7 days; the credential must be reconnected or the app published.
 
 ---
 
