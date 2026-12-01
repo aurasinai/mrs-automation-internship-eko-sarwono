@@ -18,17 +18,9 @@ MRS receives many internship applications. Today a person reads each new row and
 
 ### Flow diagram
 
-```mermaid
-flowchart LR
-    A[Google Form answer] --> B[(Google Sheet row)]
-    B --> T[Google Sheets Trigger<br/>Row Added, every minute]
-    T --> S[Edit Fields<br/>email + firstName]
-    S --> I{IF: email matches regex?}
-    I -- true --> G[Gmail: Send confirmation]
-    I -- false --> U2[Update Row<br/>Status = Invalid email]
-    G -- success --> U1[Update Row<br/>Status = Confirmed]
-    G -- error output --> U3[Update Row<br/>Status = Email failed]
-```
+![T01 Application Intake workflow in n8n](screenshots/flow.png)
+
+*Test run with 5 applicants: 4 valid emails go to Gmail (3 sent → Confirmed, 1 rejected → Email failed) and 1 invalid email goes to Status = Invalid email.*
 
 ---
 
@@ -103,7 +95,7 @@ Live test on 1 Dec 2026: five answers submitted through the published Google For
 
 ## 4. Links
 - LinkedIn post: _to be added_
-- Demo video: _to be added_
+- Demo video: https://youtu.be/ui12ZD_UawI
 - Submitted on the portal: no
 
 ---
