@@ -83,7 +83,7 @@ List:
 ### How to import and run
 1. In n8n: **Workflows → Import from File** → choose [`workflow/T02_AI_News.json`](workflow/T02_AI_News.json).
 2. Connect your own credentials: Google Gemini (PaLM) API, Telegram API, Gmail OAuth2, Google Sheets OAuth2.
-3. In **Send to Telegram**, replace `YOUR_TELEGRAM_CHAT_ID` with your chat ID. In **Send to Gmail**, replace `you@example.com` with your email.
+3. In **Send to Telegram**, replace `YOUR_TELEGRAM_CHAT_ID` with your chat ID. In **Send to Gmail**, change the recipient to your own email.
 4. Create a Google Sheet with a tab named `News Log` and headers `date` | `number of items`, then select it in **Append to News Log**.
 5. Check **Workflow Settings → Timezone = Asia/Karachi**.
 6. Click **Execute workflow** to test, then **Publish**.
@@ -119,4 +119,4 @@ Test data: [`test-data/sample-items.json`](test-data/sample-items.json) (fake da
 
 ---
 
-**Security:** this folder contains no API keys, tokens or passwords. Credentials live only inside n8n, and the Telegram chat ID and email address in the export are placeholders.
+**Security:** this folder contains no API keys, tokens or passwords. Credentials live only inside n8n, and the Telegram chat ID in the export is a placeholder.
