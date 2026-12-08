@@ -102,7 +102,7 @@ Test data: [`test-data/sample-items.json`](test-data/sample-items.json) (fake da
 **The digest was cut off at story 5.**
 
 - **Problem:** In my first test, the message stopped in the middle of story 5, and the last link was missing.
-- **Cause:** Gemini 3 uses some tokens to "think" before it writes the answer. With a limit of 2048 tokens, there was not enough space left for the full digest.
+- **Cause:** Gemini uses some tokens to "think" before it writes the answer. With a limit of 2048 tokens, there was not enough space left for the full digest.
 - **Fix:** In the **Gemini Model** node, I changed *Maximum Number of Tokens* from 2048 to **8192**. The temperature stays at 0.2, so the answers stay factual.
 - **Result:** The full digest now arrives in Telegram and Gmail, with all 5 stories and their links.
 
