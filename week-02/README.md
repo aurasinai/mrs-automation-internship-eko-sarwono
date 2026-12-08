@@ -114,7 +114,7 @@ Test data: [`test-data/sample-items.json`](test-data/sample-items.json) (fake da
 ---
 
 ## 4. Links
-- LinkedIn post: [link]
+- LinkedIn post: https://lnkd.in/p/gHRepGSp
 - Demo video: https://youtu.be/ZLeA7Dx59UM
 
 ---
