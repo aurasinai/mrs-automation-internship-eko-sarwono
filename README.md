@@ -21,7 +21,7 @@ LinkedIn: https://www.linkedin.com/company/mrs-official/
 |---|---|---|---|---|
 | 0 | Setup | [week-00-setup](week-00-setup) | - | - |
 | 1 | Lead and application intake | [week-01](week-01) | [post](https://lnkd.in/p/g6kAqCsN) | [video](https://youtu.be/ui12ZD_UawI) |
-| 2 | AI daily news digest | [week-02](week-02) | link | link |
+| 2 | AI daily news digest | [week-02](week-02) | link | [video](https://youtu.be/ZLeA7Dx59UM) |
 
 ## Tools
 n8n (Docker), Make.com, Zapier, Google Gemini, Google Sheets, Telegram, GitHub
