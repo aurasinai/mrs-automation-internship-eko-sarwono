@@ -1,0 +1,16 @@
+AI Daily News Digest - 03 Dec 2026
+
+1. Example Lab releases a small open model for phones
+A new small AI model can run directly on a mobile phone.
+https://example.com/blog/small-open-model
+
+2. New benchmark tests AI agents on everyday office tasks
+Researchers built a new test to check how well AI agents handle normal office work.
+https://example.org/papers/agent-benchmark
+
+3. Ask HN: How do you keep up with AI news?
+People on Hacker News share how they follow the fast pace of AI news.
+https://news.ycombinator.com/item?id=100002
+
+(Fake data. With the sample items above, the duplicate link appears once, the old story,
+the item without a title and the broken-feed error item are removed, so only 3 stories remain.)

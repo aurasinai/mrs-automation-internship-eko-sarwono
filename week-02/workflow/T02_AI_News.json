@@ -1,0 +1,658 @@
+{
+  "name": "T02 AI News",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "name": "Daily 07:00 (PKT)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://huggingface.co/blog/feed.xml",
+        "options": {}
+      },
+      "name": "RSS Hugging Face Blog",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://blog.google/technology/ai/rss/",
+        "options": {}
+      },
+      "name": "RSS Google AI Blog",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        192
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://rss.arxiv.org/rss/cs.AI",
+        "options": {}
+      },
+      "name": "RSS arXiv cs.AI",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        384
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search_by_date",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "artificial intelligence"
+            },
+            {
+              "name": "tags",
+              "value": "story"
+            },
+            {
+              "name": "hitsPerPage",
+              "value": "15"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "name": "Hacker News AI Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        576
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "hits",
+        "options": {}
+      },
+      "name": "Split HN Hits",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        576
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "name": "Merge All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        688,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = Date.now();\nconst cutoff = now - 36 * 60 * 60 * 1000;\nconst out = [];\n\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  const title = String(j.title || '').trim();\n  const hnLink = j.objectID ? 'https://news.ycombinator.com/item?id=' + j.objectID : '';\n  const link = String(j.link || j.url || hnLink || '').trim();\n  if (!title || !link) continue;\n\n  const rawDate = j.isoDate || j.pubDate || j.created_at;\n  let d = rawDate ? new Date(rawDate) : new Date(now);\n  if (isNaN(d.getTime())) d = new Date(now);\n  if (d.getTime() < cutoff) continue;\n\n  const source = String(j.creator || j.author || 'feed');\n  out.push({ json: { title, link, source, date: d.toISOString() } });\n}\n\nif (out.length === 0) {\n  return [{ json: { empty: true, title: '', link: 'none', source: 'none', date: new Date(now).toISOString() } }];\n}\nreturn out;"
+      },
+      "name": "Normalize and Keep Last 36h",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "link",
+        "options": {}
+      },
+      "name": "Remove Duplicate Links",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "date",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Sort Newest First",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 25
+      },
+      "name": "Keep Top 25",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "name": "Aggregate Into One List",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.data.filter(i => !i.empty).length }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "rightValue": 0
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Any News Today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2208,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You write a daily AI news digest for beginners.\nFrom the JSON list below choose the 5 most important stories. For each give: number, title, one simple sentence, link.\nUse ONLY items from the list. Do not invent links. If fewer than 5 items, use all.\nWrite plain text only (no Markdown, no bold, no asterisks). Keep the whole answer under 3000 characters.\nFormat each story like this:\n1. Title\nOne simple sentence.\nLink\n\nList:\n{{ JSON.stringify($json.data) }}",
+        "batching": {}
+      },
+      "name": "Gemini Pick Top 5",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2416,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.2
+        }
+      },
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        448
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "digest",
+              "name": "digest",
+              "type": "string",
+              "value": "=AI Daily News Digest - {{ $now.setZone(\"Asia/Karachi\").toFormat(\"dd LLL yyyy\") }}\n\n{{ $json.text.trim() }}"
+            },
+            {
+              "id": "count",
+              "name": "count",
+              "type": "number",
+              "value": "={{ $(\"Aggregate Into One List\").item.json.data.length }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Build Digest Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2736,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "digest",
+              "name": "digest",
+              "type": "string",
+              "value": "=AI Daily News Digest - {{ $now.setZone(\"Asia/Karachi\").toFormat(\"dd LLL yyyy\") }}\n\nThere is no new AI news today. See you tomorrow!"
+            },
+            {
+              "id": "count",
+              "name": "count",
+              "type": "number",
+              "value": 0
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "No News Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2528,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.digest.slice(0, 4000) }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3104,
+        640
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram News Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "=AI Daily News Digest - {{ $now.setZone(\"Asia/Karachi\").toFormat(\"dd LLL yyyy\") }}",
+        "emailType": "text",
+        "message": "={{ $json.digest }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Send to Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3104,
+        224
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1dl0bFmfiu2mhp4QzWBAPS-6wBQi91liysYg5p7F2C3Q",
+          "cachedResultName": "MRS News Log"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "0",
+          "cachedResultName": "News Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now.setZone(\"Asia/Karachi\").toFormat(\"yyyy-MM-dd HH:mm\") }}",
+            "number of items": "={{ $json.count }}"
+          },
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "number of items",
+              "displayName": "number of items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Append to News Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3104,
+        432
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "MRS Google Sheets Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily 07:00 (PKT)": {
+      "main": [
+        [
+          {
+            "node": "RSS Hugging Face Blog",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Google AI Blog",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS arXiv cs.AI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hacker News AI Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Hugging Face Blog": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Google AI Blog": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS arXiv cs.AI": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Hacker News AI Search": {
+      "main": [
+        [
+          {
+            "node": "Split HN Hits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split HN Hits": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge All Sources": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Keep Last 36h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and Keep Last 36h": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicate Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicate Links": {
+      "main": [
+        [
+          {
+            "node": "Sort Newest First",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort Newest First": {
+      "main": [
+        [
+          {
+            "node": "Keep Top 25",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Top 25": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Into One List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Into One List": {
+      "main": [
+        [
+          {
+            "node": "Any News Today?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any News Today?": {
+      "main": [
+        [
+          {
+            "node": "Gemini Pick Top 5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No News Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini Pick Top 5",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Pick Top 5": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest Message": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send to Gmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append to News Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No News Message": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send to Gmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append to News Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi"
+  },
+  "pinData": {}
+}
