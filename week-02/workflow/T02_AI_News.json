@@ -15,8 +15,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        0,
-        288
+        432,
+        160
       ]
     },
     {
@@ -28,8 +28,8 @@
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.2,
       "position": [
-        448,
-        0
+        928,
+        -112
       ],
       "onError": "continueRegularOutput"
     },
@@ -42,8 +42,8 @@
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.2,
       "position": [
-        448,
-        192
+        928,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -56,8 +56,8 @@
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.2,
       "position": [
-        448,
-        384
+        928,
+        272
       ],
       "onError": "continueRegularOutput"
     },
@@ -89,8 +89,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        224,
-        576
+        688,
+        464
       ],
       "onError": "continueRegularOutput"
     },
@@ -103,8 +103,8 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1.1,
       "position": [
-        448,
-        576
+        928,
+        464
       ],
       "onError": "continueRegularOutput"
     },
@@ -116,8 +116,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        688,
-        256
+        1168,
+        144
       ]
     },
     {
@@ -128,8 +128,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        944,
-        288
+        1408,
+        176
       ]
     },
     {
@@ -142,8 +142,8 @@
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
       "position": [
-        1168,
-        288
+        1632,
+        176
       ]
     },
     {
@@ -162,8 +162,8 @@
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
       "position": [
-        1392,
-        288
+        1456,
+        512
       ]
     },
     {
@@ -174,8 +174,8 @@
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
       "position": [
-        1616,
-        288
+        1664,
+        512
       ]
     },
     {
@@ -187,8 +187,8 @@
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        1840,
-        288
+        1872,
+        336
       ]
     },
     {
@@ -197,8 +197,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose",
-            "version": 1
+            "typeValidation": "strict",
+            "version": 2
           },
           "conditions": [
             {
@@ -207,7 +207,8 @@
                 "type": "number",
                 "operation": "gt"
               },
-              "rightValue": 0
+              "rightValue": 0,
+              "id": "e9590c44-ff57-4b5e-8b2a-ecc15d8cc349"
             }
           ],
           "combinator": "and"
@@ -218,7 +219,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2208,
+        2144,
         336
       ]
     },
@@ -232,13 +233,12 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        2416,
-        224
+        2464,
+        176
       ]
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3-flash-preview",
         "options": {
           "maxOutputTokens": 8192,
           "temperature": 0.2
@@ -248,8 +248,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        2496,
-        448
+        2544,
+        400
       ],
       "credentials": {
         "googlePalmApi": {
@@ -281,8 +281,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2736,
-        224
+        2784,
+        176
       ]
     },
     {
@@ -309,8 +309,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2528,
-        480
+        2512,
+        784
       ]
     },
     {
@@ -326,8 +326,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        3104,
-        640
+        3168,
+        784
       ],
       "onError": "continueRegularOutput",
       "credentials": {
@@ -338,7 +338,7 @@
     },
     {
       "parameters": {
-        "sendTo": "you@example.com",
+        "sendTo": "hegibi5973@costcrown.com",
         "subject": "=AI Daily News Digest - {{ $now.setZone(\"Asia/Karachi\").toFormat(\"dd LLL yyyy\") }}",
         "emailType": "text",
         "message": "={{ $json.digest }}",
@@ -350,8 +350,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        3104,
-        224
+        3152,
+        176
       ],
       "onError": "continueRegularOutput",
       "credentials": {
@@ -367,13 +367,15 @@
           "__rl": true,
           "mode": "list",
           "value": "1dl0bFmfiu2mhp4QzWBAPS-6wBQi91liysYg5p7F2C3Q",
-          "cachedResultName": "MRS News Log"
+          "cachedResultName": "MRS News Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dl0bFmfiu2mhp4QzWBAPS-6wBQi91liysYg5p7F2C3Q/edit"
         },
         "sheetName": {
           "__rl": true,
           "mode": "list",
           "value": "0",
-          "cachedResultName": "News Log"
+          "cachedResultName": "News Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dl0bFmfiu2mhp4QzWBAPS-6wBQi91liysYg5p7F2C3Q/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -408,8 +410,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        3104,
-        432
+        3152,
+        480
       ],
       "onError": "continueRegularOutput",
       "credentials": {
